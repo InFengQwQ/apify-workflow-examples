@@ -1,0 +1,136 @@
+{
+  "previous": {
+    "query": {
+      "keywords": [
+        "data engineer"
+      ],
+      "countries": [
+        "DE",
+        "AT",
+        "CH"
+      ],
+      "ats": [
+        "smartrecruiters"
+      ],
+      "includeDescription": false,
+      "maxResults": 5
+    },
+    "capturedAt": "2026-12-14T09:00:00Z",
+    "status": "ok",
+    "jobs": [
+      {
+        "id": "smartrecruiters:demo:101",
+        "ats": "smartrecruiters",
+        "company": {
+          "name": "Example Labs"
+        },
+        "title": "Data Engineer",
+        "url": "https://jobs.smartrecruiters.com/DemoEmployer/101-sample-role",
+        "applyUrl": null,
+        "locations": [
+          {
+            "raw": "Berlin",
+            "countryCode": "DE"
+          }
+        ],
+        "postedAt": "2026-12-12",
+        "firstSeenAt": "2026-12-13"
+      },
+      {
+        "id": "smartrecruiters:demo:102",
+        "ats": "smartrecruiters",
+        "company": {
+          "name": "Sample GmbH"
+        },
+        "title": "Data Engineer",
+        "url": "https://jobs.smartrecruiters.com/DemoEmployer/102-sample-role",
+        "applyUrl": null,
+        "locations": [
+          {
+            "raw": "Wien",
+            "countryCode": "AT"
+          }
+        ],
+        "postedAt": "2026-12-12",
+        "firstSeenAt": "2026-12-13"
+      }
+    ]
+  },
+  "current": {
+    "query": {
+      "keywords": [
+        "data engineer"
+      ],
+      "countries": [
+        "DE",
+        "AT",
+        "CH"
+      ],
+      "ats": [
+        "smartrecruiters"
+      ],
+      "includeDescription": false,
+      "maxResults": 5,
+      "latestDayOnly": false,
+      "searchInDescription": false
+    },
+    "capturedAt": "2026-12-15T09:00:00Z",
+    "status": "ok",
+    "jobs": [
+      {
+        "id": "smartrecruiters:demo:101",
+        "ats": "smartrecruiters",
+        "company": {
+          "name": "Example Labs"
+        },
+        "title": "Senior Data Engineer",
+        "url": "https://jobs.smartrecruiters.com/DemoEmployer/101-sample-role",
+        "applyUrl": null,
+        "locations": [
+          {
+            "raw": "Berlin",
+            "countryCode": "DE"
+          }
+        ],
+        "postedAt": "2026-12-12",
+        "firstSeenAt": "2026-12-13"
+      },
+      {
+        "id": "smartrecruiters:demo:103",
+        "ats": "smartrecruiters",
+        "company": {
+          "name": "Demo AG"
+        },
+        "title": "Data Engineer",
+        "url": "https://jobs.smartrecruiters.com/DemoEmployer/103-sample-role",
+        "applyUrl": null,
+        "locations": [
+          {
+            "raw": "Zürich",
+            "countryCode": "CH"
+          }
+        ],
+        "postedAt": "2026-12-12",
+        "firstSeenAt": "2026-12-13"
+      },
+      {
+        "id": "smartrecruiters:demo:103",
+        "ats": "smartrecruiters",
+        "company": {
+          "name": "Demo AG"
+        },
+        "title": "Data Engineer",
+        "url": "https://jobs.smartrecruiters.com/DemoEmployer/103-sample-role",
+        "applyUrl": null,
+        "locations": [
+          {
+            "raw": "Zürich",
+            "countryCode": "CH"
+          }
+        ],
+        "postedAt": "2026-12-12",
+        "firstSeenAt": "2026-12-13"
+      }
+    ]
+  }
+}

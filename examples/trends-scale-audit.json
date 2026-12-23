@@ -1,0 +1,28 @@
+{
+  "csvExports": {
+    "scope": {
+      "geo": "United States",
+      "category": "All categories",
+      "property": "web",
+      "timeframe": "2026-01-01 2026-01-02",
+      "frequency": "day",
+      "termType": "keyword",
+      "scaleMode": "raw_independent_0_100"
+    },
+    "scopeEvidence": "declared",
+    "exports": [
+      {
+        "id": "chart-a",
+        "csv": "Category: All categories\n\nDay,anchor: (United States),tea: (United States)\n2026-01-01,40,15\n2026-01-02,50,14\n"
+      },
+      {
+        "id": "chart-b",
+        "csv": "Category: All categories\n\nDay,anchor: (United States),milk: (United States)\n2026-01-01,80,33\n2026-01-02,100,28\n"
+      },
+      {
+        "id": "chart-c",
+        "csv": "Category: All categories\n\nDay,tea: (United States),milk: (United States)\n2026-01-01,30,29\n2026-01-02,28,29\n"
+      }
+    ]
+  }
+}
