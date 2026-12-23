@@ -1,0 +1,73 @@
+# Apify workflow examples
+
+Three small, ready-to-run inputs for auditing job exports, UK procurement notice changes and Google Trends comparisons. No scraping setup is required for the two saved-export examples.
+
+| Workflow | Input | Expected result | Price per completed report |
+| --- | --- | --- | --- |
+| [DACH Job Brief](https://apify.com/infengqwq/dach-job-brief) | [Synthetic job exports](examples/dach-job-changes.json) | One added job, one changed job, one missing listing; duplicates are collapsed. | $0.02 |
+| [UK Find a Tender Audit](https://apify.com/infengqwq/uk-tender-watchlist-audit) | [Public procurement identifier](examples/uk-tender-notices.json) | A chronological audit of published notice changes, including recorded deadlines. Results depend on the current source. | $0.01 |
+| [Google Trends Scale Audit](https://apify.com/infengqwq/trends-scale-audit) | [Synthetic comparison exports](examples/trends-scale-audit.json) | An inconsistent rounding model: the three charts cannot share the assumed scale relationships. | $0.02 |
+
+## Compare two recruiting exports
+
+Save earlier and later [Career Site Jobs](https://apify.com/eurojobdata/career-site-jobs) exports for the same search in Germany, Austria or Switzerland. Preserve the query, capture time, collection status and jobs. Replace the fictional records in the example. A missing listing means it is absent from that export, not necessarily that hiring has stopped. Use complete, comparable exports and omit personal data, signed URLs and job descriptions.
+
+[Run the example on Apify](https://apify.com/infengqwq/dach-job-brief/examples/compare-two-dach-data-engineer-job-exports).
+
+## Audit UK tender notice changes
+
+Replace the sample OCID with 1–10 identifiers from Find a Tender. The report reads published release history rather than searching for new opportunities. The example uses a public procurement identifier from Find a Tender. Source: [UK Government open contracting data](https://www.gov.uk/government/publications/open-contracting), [Open Government Licence v3](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+[Run the example on Apify](https://apify.com/infengqwq/uk-tender-watchlist-audit/examples/check-uk-tender-deadline-changes).
+
+## Check Google Trends exports before merging
+
+Paste two or more saved comparison CSVs with matching settings and time coverage into the input, and identify their original scope. Shared nonzero terms can constrain relative chart scales. The sample is deliberately inconsistent under the declared integer-rounding model; weak connectivity or unknown scope can leave a comparison unresolved. The audit does not collect data or recover absolute search volumes.
+
+[Run the anchor-check example](https://apify.com/infengqwq/trends-scale-audit/examples/check-google-trends-anchors-before-merging-csv-charts) or [compare keyword rankings](https://apify.com/infengqwq/trends-scale-audit/examples/compare-keyword-rankings-across-google-trends-csv-exports).
+
+## Run from Python
+
+Requires Python 3.10+ and no third-party packages. Run these commands from the repository root.
+
+```bash
+python run_example.py dach
+python run_example.py uk
+python run_example.py trends
+```
+
+These commands only preview inputs. To actually start one potentially chargeable run, set `APIFY_TOKEN` from [Apify Console API settings](https://console.apify.com/settings/integrations) in your local environment and add the explicit `--run` flag:
+
+```bash
+python run_example.py dach --run
+```
+
+A successful run prints its JSON report. The requests set a pay-per-event charge cap: $0.02 for the job and Trends reports, $0.01 for the UK report. Check the linked Actor's pricing before running. An incomplete input may produce no billable report. If a run takes longer than the local polling window, use the printed run ID to inspect it; do not automatically submit it again. Never commit your API token or private exports.
+
+## Run from a shell
+
+The equivalent single DACH request uses the official [Apify run endpoint](https://docs.apify.com/api/v2/actors-runs-post):
+
+```bash
+curl --fail-with-body -X POST \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H 'Content-Type: application/json' \
+  --data-binary @examples/dach-job-changes.json \
+  'https://api.apify.com/v2/acts/infengqwq~dach-job-brief/runs?maxTotalChargeUsd=0.02&waitForFinish=60'
+```
+
+To inspect the run, copy its `data.id` into `RUN_ID`. When the status is `SUCCEEDED`, copy `data.defaultKeyValueStoreId` into `STORE_ID` and retrieve the report:
+
+```bash
+curl --fail-with-body -H "Authorization: Bearer $APIFY_TOKEN" \
+  "https://api.apify.com/v2/actor-runs/$RUN_ID"
+
+curl --fail-with-body -H "Authorization: Bearer $APIFY_TOKEN" \
+  "https://api.apify.com/v2/key-value-stores/$STORE_ID/records/OUTPUT"
+```
+
+API references: [get a run](https://docs.apify.com/api/v2/actor-run-get), [get a key-value store record](https://docs.apify.com/api/v2/key-value-store-record-get).
+
+## License
+
+The original example code and synthetic inputs are available under the [MIT License](LICENSE). The UK example references a public Find a Tender notice; source data retains its own licensing terms.
