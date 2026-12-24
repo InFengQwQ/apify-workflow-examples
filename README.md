@@ -43,6 +43,8 @@ Paste two or more saved comparison CSVs with matching settings and time coverage
 
 [Run the anchor-check example](https://apify.com/infengqwq/trends-scale-audit/examples/check-google-trends-anchors-before-merging-csv-charts) or [compare keyword rankings](https://apify.com/infengqwq/trends-scale-audit/examples/compare-keyword-rankings-across-google-trends-csv-exports).
 
+[Check a shared anchor in a spreadsheet](guides/check-google-trends-anchor-scale.md) before stitching saved charts together.
+
 ## Run from Python
 
 Requires Python 3.10+ and no third-party packages. Run these commands from the repository root.
