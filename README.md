@@ -35,6 +35,8 @@ Replace the files and timestamps with your own. Keep private source exports and 
 
 Replace the sample OCID with 1–10 identifiers from Find a Tender. The report reads published release history rather than searching for new opportunities. The example uses a public procurement identifier from Find a Tender. Source: [UK Government open contracting data](https://www.gov.uk/government/publications/open-contracting), [Open Government Licence v3](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 
+Historical example: ESPO moved a tender’s submission deadline from [22 January 2026](https://www.find-tender.service.gov.uk/Notice/084772-2025) to [26 January 2026](https://www.find-tender.service.gov.uk/Notice/086076-2025). The audit returns the change alongside linked evidence and a report on the notice history examined.
+
 [Run the example on Apify](https://apify.com/infengqwq/uk-tender-watchlist-audit/examples/check-uk-tender-deadline-changes).
 
 ## Check Google Trends exports before merging
