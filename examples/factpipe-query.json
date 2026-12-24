@@ -1,0 +1,17 @@
+{
+  "keywords": [
+    "Data Engineer"
+  ],
+  "keywordMatch": "any",
+  "keywordScope": "title",
+  "locations": [
+    "DE"
+  ],
+  "ats": [
+    "greenhouse"
+  ],
+  "remote": "any",
+  "maxResults": 3,
+  "includeDescription": false,
+  "sinceLastRun": false
+}

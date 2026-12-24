@@ -1,10 +1,11 @@
 # Apify workflow examples
 
-Three small, ready-to-run inputs for auditing job exports, UK procurement notice changes and Google Trends comparisons. No scraping setup is required for the two saved-export examples.
+Four small, ready-to-run inputs for auditing job exports, UK procurement notice changes and Google Trends comparisons. No scraping setup is required for the three saved-export examples.
 
 | Workflow | Input | Expected result | Price per completed report |
 | --- | --- | --- | --- |
 | [DACH Job Brief](https://apify.com/infengqwq/dach-job-brief) | [Synthetic job exports](examples/dach-job-changes.json) | One added job, one changed job, one missing listing; duplicates are collapsed. | $0.02 |
+| [DACH Job Brief: Factpipe](https://apify.com/infengqwq/dach-job-brief#compare-two-factpipe-exports) | [Synthetic Greenhouse exports](examples/dach-factpipe.json) | One added job, one changed job, one not returned; one company is unknown. | $0.02 |
 | [UK Find a Tender Audit](https://apify.com/infengqwq/uk-tender-watchlist-audit) | [Public procurement identifier](examples/uk-tender-notices.json) | A chronological audit of published notice changes, including recorded deadlines. Results depend on the current source. | $0.01 |
 | [Google Trends Scale Audit](https://apify.com/infengqwq/trends-scale-audit) | [Synthetic comparison exports](examples/trends-scale-audit.json) | An inconsistent rounding model: the three charts cannot share the assumed scale relationships. | $0.02 |
 
@@ -13,6 +14,22 @@ Three small, ready-to-run inputs for auditing job exports, UK procurement notice
 Save earlier and later [Career Site Jobs](https://apify.com/eurojobdata/career-site-jobs) exports for the same search in Germany, Austria or Switzerland. Preserve the query, capture time, collection status and jobs. Replace the fictional records in the example. A missing listing means it is absent from that export, not necessarily that hiring has stopped. Use complete, comparable exports and omit personal data, signed URLs and job descriptions.
 
 [Run the example on Apify](https://apify.com/infengqwq/dach-job-brief/examples/compare-two-dach-data-engineer-job-exports).
+
+### Compare Factpipe Greenhouse exports
+
+Try the [prepared fictional payload](examples/dach-factpipe.json) in the Actor's full JSON input editor without collecting jobs. No upstream account is needed for this fictional input; the Actor run itself requires an Apify account and can be charged. It produces one new, one changed and one not-returned job. An unknown company stays unknown.
+
+For your own exports, save the original INPUT and complete JSON array from each [Factpipe ATS Jobs Feed](https://apify.com/factpipe/ats-jobs-feed) search. Use matching title-only Greenhouse queries with ISO DACH country filters, the same cap, and `includeDescription: false` and `sinceLastRun: false`. No live, rolling or incremental filters. See the [supported profile](https://apify.com/infengqwq/dach-job-brief#compare-two-factpipe-exports).
+
+Prepare the exports locally with the standard-library [file helper](prepare_factpipe.py). Here are entirely fictional original files: [query](examples/factpipe-query.json), [earlier rows](examples/factpipe-earlier.json), [later rows](examples/factpipe-later.json).
+
+```sh
+python prepare_factpipe.py \
+  --previous examples/factpipe-query.json examples/factpipe-earlier.json 2026-12-21T12:00:00Z ok \
+  --current examples/factpipe-query.json examples/factpipe-later.json 2026-12-22T12:00:00Z ok > ../factpipe-upload.json
+```
+
+Replace the files and timestamps with your own. Keep private source exports and generated payloads outside the repository. Mark incomplete or failed exports accordingly; never upload raw Factpipe arrays, descriptions, snippets, personal data or credentials. The helper keeps only the report fields and drops unused metadata; it does not fetch URLs, prove provenance or replace the Actor's full input validation. Inspect the output locally, then paste it into the full JSON input editor. Upstream collection is separate and can incur charges; the comparison is $0.02 per completed report. Not returned does not mean closed.
 
 ## Audit UK tender notice changes
 
@@ -32,6 +49,7 @@ Requires Python 3.10+ and no third-party packages. Run these commands from the r
 
 ```bash
 python run_example.py dach
+python run_example.py dach-factpipe
 python run_example.py uk
 python run_example.py trends
 ```

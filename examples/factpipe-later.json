@@ -1,0 +1,32 @@
+[
+  {
+    "job_id": "greenhouse:fictional:90000001",
+    "title": "Senior Data Engineer",
+    "company_name": "Fictional GmbH",
+    "ats": "greenhouse",
+    "job_url": "https://job-boards.eu.greenhouse.io/fictional/jobs/90000001",
+    "locations": [
+      "Berlin"
+    ],
+    "country_codes": [
+      "DE"
+    ],
+    "posted_at": "2026-12-19T14:02:11Z",
+    "fetched_at": "2026-12-22T11:00:00Z"
+  },
+  {
+    "job_id": "greenhouse:fictional:90000003",
+    "title": "Data Engineer",
+    "company_name": null,
+    "ats": "greenhouse",
+    "job_url": "https://job-boards.eu.greenhouse.io/fictional/jobs/90000003",
+    "locations": [
+      "Hamburg"
+    ],
+    "country_codes": [
+      "DE"
+    ],
+    "posted_at": "2026-12-19T14:02:11Z",
+    "fetched_at": "2026-12-22T11:00:00Z"
+  }
+]

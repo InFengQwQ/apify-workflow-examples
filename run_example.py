@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent
 API = "https://api.apify.com/v2"
 EXAMPLES = {
     "dach": ("dach-job-brief", "dach-job-changes.json", "0.02"),
+    "dach-factpipe": ("dach-job-brief", "dach-factpipe.json", "0.02"),
     "uk": ("uk-tender-watchlist-audit", "uk-tender-notices.json", "0.01"),
     "trends": ("trends-scale-audit", "trends-scale-audit.json", "0.02"),
 }
