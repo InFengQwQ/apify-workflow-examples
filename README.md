@@ -45,6 +45,14 @@ Paste two or more saved comparison CSVs with matching settings and time coverage
 
 [Run the anchor-check example](https://apify.com/infengqwq/trends-scale-audit/examples/check-google-trends-anchors-before-merging-csv-charts) or [compare keyword rankings](https://apify.com/infengqwq/trends-scale-audit/examples/compare-keyword-rankings-across-google-trends-csv-exports).
 
+### Prepare your own CSV files without Python
+
+Open the [standalone CSV preparation tool](tools/prepare-trends.html) file page, download the raw file as `prepare-trends.html`, then open it on your computer.
+
+Choose 2–12 original **Interest over time** CSV exports (up to 5 keyword series per chart). The page checks matching category, geography, frequency and observation dates. Supply the original query property and requested time window when known, and leave uncertain scope as assumed. Review and download the prepared JSON. The page works locally, without login or network requests, and does not normalize charts or determine whether their scales are compatible.
+
+Paste the JSON into the [Actor input](https://apify.com/infengqwq/trends-scale-audit/input) only if you want to run the full audit. This is a separate $0.02-per-completed-report run; the preparation tool is free and starts no run. Incomplete reports do not trigger the report fee. Keep private exports off public repositories.
+
 [Check a shared anchor in a spreadsheet](guides/check-google-trends-anchor-scale.md) before stitching saved charts together.
 
 ## Run from Python
