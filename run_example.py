@@ -1,4 +1,4 @@
-"""Preview a public example, or explicitly run one Actor with a charge cap."""
+"""Preview an example or local input file, or explicitly run one Actor with a charge cap."""
 
 import argparse
 import json
@@ -19,6 +19,58 @@ EXAMPLES = {
     "trends": ("trends-scale-audit", "trends-scale-audit.json", "0.02"),
 }
 ACTIVE = {"READY", "RUNNING", "TIMING-OUT", "ABORTING"}
+MAX_LOCAL_INPUT = 8 * 1024 * 1024
+
+
+class InputError(ValueError):
+    """Fixed local input diagnostic; never include filenames or content."""
+
+
+def unique_pairs(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise InputError("Input JSON contains duplicate object keys.")
+    return result
+
+
+def nonfinite(_):
+    raise InputError("Input JSON contains a non-finite number.")
+
+
+def read_input(path):
+    try:
+        with path.open("rb") as stream:
+            raw = stream.read(MAX_LOCAL_INPUT + 1)
+        if len(raw) > MAX_LOCAL_INPUT:
+            raise InputError("Input file exceeds the local 8 MiB size limit.")
+        payload = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_pairs,
+                             parse_constant=nonfinite)
+        # JSON permits exponents beyond the float range in some parsers.
+        json.dumps(payload, allow_nan=False)
+    except InputError:
+        raise
+    except (OSError, UnicodeError, ValueError, RecursionError):
+        raise InputError("Cannot read a valid local UTF-8 JSON input object.") from None
+    if not isinstance(payload, dict):
+        raise InputError("Expected a top-level JSON object, not an array or scalar.")
+    return payload
+
+
+def check_input_profile(slug, payload):
+    if slug == "dach-job-brief":
+        valid = isinstance(payload.get("previous"), dict) and isinstance(payload.get("current"), dict)
+    elif slug == "uk-tender-watchlist-audit":
+        valid = isinstance(payload.get("watchlist"), list) and bool(payload["watchlist"])
+    elif slug == "trends-scale-audit":
+        csv_profile = payload.get("csvExports")
+        valid = (isinstance(csv_profile, dict) and isinstance(csv_profile.get("exports"), list)
+                 and bool(csv_profile["exports"])) or (
+            isinstance(payload.get("batches"), list) and bool(payload["batches"]))
+    else:
+        valid = False
+    if not valid:
+        raise InputError("Input does not match the selected Actor\u2019s top-level profile.")
+
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -58,10 +110,16 @@ def run_example(slug, cap, payload, token, *, request=request_json):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("example", choices=EXAMPLES)
+    parser.add_argument("--input", type=Path, metavar="FILE",
+                        help="Use a local prepared JSON file instead of the included example")
     parser.add_argument("--run", action="store_true", help="Start one potentially chargeable run")
     args = parser.parse_args()
     slug, filename, cap = EXAMPLES[args.example]
-    payload = json.loads((ROOT / "examples" / filename).read_text(encoding="utf-8"))
+    try:
+        payload = read_input(args.input if args.input is not None else ROOT / "examples" / filename)
+        check_input_profile(slug, payload)
+    except InputError as error:
+        parser.exit(2, f"{error}\nNo Actor run was started.\n")
     if not args.run:
         result = {"actor": f"infengqwq/{slug}", "maxTotalChargeUsd": cap, "input": payload}
     else:
