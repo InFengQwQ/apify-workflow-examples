@@ -39,6 +39,28 @@ Historical example: ESPO moved a tender’s submission deadline from [22 January
 
 [Run the example on Apify](https://apify.com/infengqwq/uk-tender-watchlist-audit/examples/check-uk-tender-deadline-changes).
 
+### Prepare a watchlist from notice numbers or links
+
+Use the free [notice-to-watchlist helper](tools/prepare_watchlist.py) (Python 3.10+, standard library only). Download the file and run this command from the containing directory:
+
+```sh
+python prepare_watchlist.py \
+  'https://www.find-tender.service.gov.uk/Notice/086076-2025' \
+  '026729-2026' > ../watchlist-input.json
+```
+
+These historical references produce `{"watchlist":[{"ocid":"ocds-h6vhtk-051bce"},{"ocid":"ocds-h6vhtk-059100"}]}`. The tool accepts 1–10 saved references: notice IDs, printed numbers such as `2025/S 000-084772`, official HTTPS notice/PDF links or exact OCIDs. Multiple notices from the same procurement are deduplicated. If you already reviewed a specific notice, explicitly select it as a baseline:
+
+```sh
+python prepare_watchlist.py --since-reviewed '2025/S 000-084772'
+```
+
+This returns `{"watchlist":[{"ocid":"ocds-h6vhtk-051bce","baseline":"084772-2025"}]}`. The tool never assumes a baseline and refuses different reviewed baselines for the same procurement. A known OCID needs no network request in full-history mode.
+
+The helper makes a bounded, read-only request to the [official individual notice API](https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/084772-2025) for each distinct notice (at least one second apart; at most 2 MiB per response and 16 MiB total). It does not follow submitted URLs or redirects, forward URL query strings or fragments, use credentials, retain source responses or start an Actor. Ambiguous or failed responses produce no partial watchlist. It is not a tender search or ongoing monitoring tool.
+
+Inspect your prepared JSON locally, then paste it into the [Actor input](https://apify.com/infengqwq/uk-tender-watchlist-audit/input) when ready to run the full audit. The preparation tool is free; a separate Actor run costs $0.01 per completed report for up to 10 distinct procurement IDs. Incomplete reports do not trigger the report fee. Keep your own watchlist outside public repositories.
+
 ## Check Google Trends exports before merging
 
 Paste two or more saved comparison CSVs with matching settings and time coverage into the input, and identify their original scope. Shared nonzero terms can constrain relative chart scales. The sample is deliberately inconsistent under the declared integer-rounding model; weak connectivity or unknown scope can leave a comparison unresolved. The audit does not collect data or recover absolute search volumes.
