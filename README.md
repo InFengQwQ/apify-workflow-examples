@@ -96,6 +96,26 @@ python run_example.py dach --run
 
 A successful run prints its JSON report. The requests set a pay-per-event charge cap: $0.02 for the job and Trends reports, $0.01 for the UK report. Check the linked Actor's pricing before running. An incomplete input may produce no billable report. If a run takes longer than the local polling window, use the printed run ID to inspect it; do not automatically submit it again. Never commit your API token or private exports.
 
+### Use your own prepared JSON
+
+The same [Python runner](run_example.py) also accepts a local file instead of a bundled example. Use the JSON prepared by the notice, CSV or Factpipe helper above:
+
+```bash
+python run_example.py uk --input ../watchlist-input.json
+python run_example.py trends --input ../trends-input.json
+python run_example.py dach-factpipe --input ../factpipe-upload.json
+```
+
+These are free local previews: no login, API token or network request. The runner prints the selected Actor, charge cap and parsed input. It accepts UTF-8 JSON objects up to 8 MiB and rejects malformed JSON, duplicate keys, non-finite values and gross input-profile mismatches. The Actor still performs the full input validation. Do not share preview output containing your private data.
+
+After reviewing the preview, use the same command with `--run` only if you want to start a potentially chargeable report using your own locally configured `APIFY_TOKEN`. For example:
+
+```bash
+python run_example.py uk --input ../watchlist-input.json --run
+```
+
+The existing charge caps remain $0.01 for UK and $0.02 for DACH and Trends. There is no automatic resubmission. Keep prepared files outside public repositories.
+
 ## Run from a shell
 
 The equivalent single DACH request uses the official [Apify run endpoint](https://docs.apify.com/api/v2/actors-runs-post):
