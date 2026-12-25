@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none';">
+<title>Prepare Google Trends CSVs for Scale Audit</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#18262e;background:#eef3f4}body{max-width:780px;margin:32px auto;padding:0 18px}h1{font-size:1.7rem}h2{font-size:1.1rem}section{background:white;border:1px solid #d3dfe3;border-radius:12px;padding:20px;margin:16px 0}label{display:block;font-weight:600;margin-top:12px}input:not([type=checkbox]),select,textarea{box-sizing:border-box;width:100%;padding:9px;margin-top:6px;border:1px solid #899ba6;border-radius:6px;font:inherit}textarea{font:12px monospace;height:210px}button{font:inherit;border:0;border-radius:7px;background:#056a6e;color:white;padding:10px 14px;cursor:pointer;margin:10px 6px 0 0}button:disabled{background:#899ba6;cursor:not-allowed}small,.hint{color:#455964}pre{white-space:pre-wrap;overflow-wrap:anywhere}#status{min-height:1em;font-weight:600}#warning{color:#865400}#summary{line-height:1.5}.checkbox{display:flex;align-items:flex-start;gap:10px}.checkbox input{margin-top:5px}
+</style>
+</head>
+<body>
+<h1>Prepare saved Google Trends comparisons</h1>
+<p>Choose 2–12 original <strong>Interest over time</strong> CSV files. This page packages and preflights them entirely on your device. It does not upload, request data, rescale charts, or start an Actor run.</p>
+<section>
+<h2>1. Saved files</h2>
+<label for="files">CSV files</label>
+<input id="files" type="file" multiple accept=".csv,text/csv">
+<p class="hint">The original category, geography, Day/Week frequency and observation dates must match. English header format only; preserve blanks and &lt;1.</p>
+<pre id="summary"></pre>
+</section>
+<section>
+<h2>2. Original query settings</h2>
+<p class="hint">Do not guess missing settings. Copy the original requested window and search property, not merely the first and last returned row.</p>
+<label for="property">Search property</label>
+<select id="property"><option value="">Unknown</option><option value="web">Web</option><option value="images">Images</option><option value="news">News</option><option value="shopping">Shopping</option><option value="youtube">YouTube</option></select>
+<label for="timeframe">Original requested time window</label><input id="timeframe" maxlength="160" placeholder="e.g. 2026-01-01 2026-01-02">
+<label class="checkbox"><input id="raw" type="checkbox"> These are keyword (not topic) comparisons on their original independently scaled 0–100 charts, not normalized or edited exports.</label>
+<label class="checkbox"><input id="declared" type="checkbox"> I know that all original query settings match, including the search property and requested time window. Leave unchecked if any setting is uncertain.</label>
+<button id="prepare">Prepare JSON</button>
+<p id="status" role="status"></p><p id="warning"></p>
+</section>
+<section>
+<h2>3. Review and save</h2>
+<p class="hint">Generated JSON includes the full CSV contents; inspect it before sharing or uploading. Nothing is transmitted by this page. Save your input or paste it into the full JSON input editor of <a href="https://apify.com/infengqwq/trends-scale-audit" rel="noopener noreferrer" target="_blank">Google Trends Scale Audit</a>. The Actor charges $0.02 per completed report, including incompatible-model findings. Incomplete reports do not trigger the report fee. This local preflight is free and does not establish that scales are compatible.</p>
+<textarea id="result" readonly placeholder="Prepared JSON appears here"></textarea><button id="download" disabled>Download JSON</button><button id="select" disabled>Select JSON to copy</button>
+</section>
+<script id="logic">
+"use strict";
+const LIMIT=2*1024*1024;
+function check(ok,msg) { if(!ok) throw new Error(msg); }
+function safeLabel(s){return typeof s==="string" && Array.from(s).length>=1 && Array.from(s).length<=160 && !/[\x00-\x1f]/u.test(s);}
+function isoDate(s){
+ if(!/^\d{4}-\d\d-\d\d$/.test(s)||s.startsWith("0000")) return false;
+ const d=new Date(s+"T00:00:00Z");
+ return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;
+}
+// Strict RFC-style quoted fields. Raw export text is never changed.
+function parseCsv(text) {
+ text=text.replace(/^\ufeff/,"");
+ let row=[],field="",rows=[],mode=0; // 0 start, 1 plain, 2 quoted, 3 after closing quote
+ function pushField(){row.push(field);field="";mode=0;}
+ function pushRow(){pushField();if(row.some(x=>x!==""))rows.push(row);row=[];}
+ for(let i=0;i<text.length;i++){
+   let c=text[i];
+   if(mode===2){if(c==='"'){if(text[i+1]==='"'){field+='"';i++;}else mode=3;}else field+=c;continue;}
+   if(c===',' ){pushField();continue;}
+   if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;pushRow();continue;}
+   if(c==='"'){check(mode===0,"Unexpected quote in an unquoted CSV field.");mode=2;continue;}
+   check(mode!==3,"Invalid character after a closing quote.");field+=c;mode=1;
+ }
+ check(mode!==2,"Unclosed quoted CSV field.");
+ if(field!==""||row.length||mode!==0)pushRow();
+ return rows;
+}
+function inspect(text){
+ check(typeof text==="string","Expected UTF-8 CSV content.");
+ const rows=parseCsv(text);
+ check(rows.length>=3&&rows.length<=262,"Expected category, header and 1–260 observations.");
+ check(rows[0].length===1&&rows[0][0].startsWith("Category: "),"Expected English Category header.");
+ const category=rows[0][0].slice(10);check(safeLabel(category),"Category label is invalid.");
+ const h=rows[1];check(h.length>=2&&h.length<=6&&["Day","Week"].includes(h[0]),"Expected Day/Week and 1–5 series (current published conservative limit).");
+ let geo=null;const terms=[],seen=new Set();
+ for(const col of h.slice(1)){const i=col.lastIndexOf(": (");check(i>0&&col.endsWith(")"),"Expected term: (geography) columns.");
+  const term=col.slice(0,i),g=col.slice(i+3,-1);check(safeLabel(term)&&safeLabel(g)&&!seen.has(term),"Invalid or duplicate term or geography.");
+  if(geo===null)geo=g;check(g===geo,"Geography differs within chart.");seen.add(term);terms.push(term);
+ }
+ const dates=[],series=Object.create(null);for(const t of terms)series[t]=[];
+ for(const r of rows.slice(2)){
+   check(r.length===h.length,"CSV row width mismatch.");
+   const d=r[0];check(isoDate(d)&&(!dates.length||d>dates[dates.length-1]),"Dates must be unique and increasing ISO dates.");dates.push(d);
+   r.slice(1).forEach((v,j)=>{check(v===""||v==="<1"||/^(0|[1-9][0-9]?|100)$/.test(v),"Expected 0–100 integer, <1, or blank.");series[terms[j]].push(v);});
+ }
+ return {category,geo,frequency:h[0].toLowerCase(),dates,series};
+}
+function prepare(texts,settings){
+ check(Array.isArray(texts)&&texts.length>=2&&texts.length<=12,"Choose 2–12 CSV files.");
+ check(texts.reduce((n,t)=>n+new TextEncoder().encode(t).length,0)<=LIMIT,"CSV files exceed 2 MiB combined.");
+ const charts=texts.map(inspect),first=charts[0];
+ for(const x of charts.slice(1)){check(x.category===first.category&&x.geo===first.geo&&x.frequency===first.frequency,"Category, geography or Day/Week frequency differs.");check(JSON.stringify(x.dates)===JSON.stringify(first.dates),"Observation dates differ between charts.");}
+ check(settings.raw===true,"Confirm that files are original independently scaled keyword charts.");
+ const property=settings.property||null,timeframe=settings.timeframe||null;
+ check(property===null||["web","images","news","shopping","youtube"].includes(property),"Invalid search property.");
+ check(timeframe===null||safeLabel(timeframe),"Invalid time-window label.");
+ check(!settings.declared||property&&timeframe,"Known scope requires original property and time window.");
+ const scope={geo:first.geo,category:first.category,property,timeframe,frequency:first.frequency,termType:"keyword",scaleMode:"raw_independent_0_100"};
+ const payload={csvExports:{scope,scopeEvidence:settings.declared?"declared":"assumed",exports:texts.map((csv,i)=>({id:"chart-"+String(i+1).padStart(2,"0"),csv}))}};
+ const json=JSON.stringify(payload,null,2);
+ check(new TextEncoder().encode(json).length<=LIMIT,"Prepared JSON exceeds 2 MiB.");
+ const linked=new Set([0]);let changed=true;
+ function positive(a,b){return Object.keys(a.series).some(t=>Object.hasOwn(b.series,t)&&a.series[t].some((v,i)=>/^[1-9][0-9]?$|^100$/.test(v)&&/^[1-9][0-9]?$|^100$/.test(b.series[t][i])));}
+ while(changed){changed=false;for(const i of [...linked])for(let j=0;j<charts.length;j++)if(!linked.has(j)&&positive(charts[i],charts[j])){linked.add(j);changed=true;}}
+ return {payload,json,charts,connected:linked.size===charts.length};
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+let ready="",generation=0;
+function invalidate(){generation++;ready="";el("result").value="";el("summary").textContent="";el("status").textContent="";el("warning").textContent="";el("download").disabled=true;el("select").disabled=true;}
+for(const id of ["files","property","timeframe","raw","declared"])el(id).addEventListener("change",invalidate);
+el("timeframe").addEventListener("input",invalidate);
+el("prepare").addEventListener("click",async()=>{
+ invalidate();const job=generation;const files=Array.from(el("files").files);
+ const settings={raw:el("raw").checked,declared:el("declared").checked,property:el("property").value,timeframe:el("timeframe").value};
+ try{
+  check(files.length>=2&&files.length<=12,"Choose 2–12 CSV files.");
+  check(files.reduce((n,f)=>n+f.size,0)<=LIMIT,"CSV files exceed 2 MiB combined.");
+  const texts=await Promise.all(files.map(async f=>new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await f.arrayBuffer())));
+  const r=prepare(texts,settings);if(job!==generation)return;
+  ready=r.json;el("result").value=ready;el("summary").textContent=r.charts.length+" charts, "+r.charts[0].dates.length+" aligned dates\n"+r.charts[0].geo+" · "+r.charts[0].category+" · "+r.charts[0].frequency;
+  el("status").textContent="Prepared input locally; no Actor run started.";
+  el("warning").textContent=[!settings.declared?"Scope marked assumed; the Actor will not charge a completed-report event for assumed scope.":"",!r.connected?"At least one chart has no path of shared positive observations; this input may be disconnected.":"", "Preflight does not determine compatible scales."].filter(Boolean).join(" ");
+  el("download").disabled=false;el("select").disabled=false;
+ }catch(e){if(job!==generation)return;el("status").textContent="Cannot prepare: "+e.message;}
+});
+el("download").addEventListener("click",()=>{if(!ready)return;const url=URL.createObjectURL(new Blob([ready],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="trends-audit-input.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+el("select").addEventListener("click",()=>{el("result").focus();el("result").select();});
+</script>
+</body>
+</html>

@@ -4,6 +4,8 @@ Two Google Trends charts can contain the same keyword and still disagree about h
 
 [Google explains](https://support.google.com/trends/answer/4365533) that Trends reports relative interest on a 0–100 scale, using sampled searches. Make sure both exports use the same location, dates, time resolution, category, search property and keyword or topic identity. Use the original exports, not charts that have already been rescaled.
 
+If you already downloaded CSV charts, the [local preparation tool](../tools/prepare-trends.html) packages them for the full audit without needing Python or an account. Download the raw HTML and open it on your computer. This free preparation step does not upload data, start a run or establish scale compatibility.
+
 ## Try it in a spreadsheet
 
 Here are two fictional observations of the same anchor:
